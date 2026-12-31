@@ -25,7 +25,7 @@ Routine, Cover page and Question bank already have a folder, icon and dock tile.
 1. Replace `<ComingSoon>` in `src/app/(apps)/<id>/page.tsx` with your interface.
 2. Change `status` in its `manifest.tsx` from `"soon"` to `"ready"`.
 
-Read its section in the [blueprint](docs/blueprint.md) first.
+Read the `README.md` in the app's folder first. It says what the first version includes and what is still undecided. If it differs from the [blueprint](docs/blueprint.md), follow the app's `README.md`.
 
 ## Add a new app
 
@@ -41,7 +41,7 @@ To read the student's details, call `useProfile()` from `src/lib/profile.ts` in 
 
 - **No server.** Do the work in the browser. Don't add a database, a login or an API key.
 - **No uploads of personal data.** A student's details and documents stay on their device.
-- **Match the look.** The page is a quiet warm grey and the dock carries the colour. Use the shared `btn` and `field` classes and the colours in `src/app/globals.css`.
+- **Match the look.** Follow [DESIGN.md](DESIGN.md). The page is a quiet warm grey and the dock carries the colour. Use the shared `btn` and `field` classes and the colours in `src/app/globals.css`.
 - **Use original artwork.** Give each app its own dock colour and icon. Don't use another company's logo.
 
 ## Add data for your department

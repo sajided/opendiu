@@ -55,7 +55,7 @@ export function SettingsPanel({ campus }: { campus: ReactNode }) {
                 <img src={uploaded.url} alt="" className={`${picture} object-cover`} />
               </button>
             ) : (
-              <button type="button" disabled={busy} onClick={() => file.current?.click()} className={`${picture} rounded-xl border-2 border-dashed border-[#85827e] font-medium hover:bg-white/50`}>
+              <button type="button" disabled={busy} onClick={() => file.current?.click()} className={`${picture} rounded-xl border-2 border-dashed border-[#7a7773] font-medium hover:bg-white/50`}>
                 Upload a photo
               </button>
             )}

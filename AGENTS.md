@@ -8,7 +8,9 @@ It is a community project. Never present it as an official university service, a
 
 - `README.md`: what works today and what is only planned
 - `CONTRIBUTING.md`: how changes are made and submitted
+- `DESIGN.md`: how everything looks and behaves. Read it before any interface change.
 - `docs/architecture.md`: folders, app registration and browser storage
+- `src/app/(apps)/<id>/README.md`: what that app is for and what is undecided. It takes priority over the blueprint.
 - `docs/blueprint.md`: the plan for each app. It describes things that don't exist yet, so check the code before relying on a path or tool it names.
 - `docs/data.md`: the planned data layout, and what must not be submitted
 

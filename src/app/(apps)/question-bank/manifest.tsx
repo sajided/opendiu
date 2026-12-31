@@ -11,8 +11,8 @@ export const manifest: AppManifest = {
   plan: [
     "Browse by department, course and semester",
     "Filter by mid or final, and by teacher",
-    "Upload a photo or PDF of a paper",
-    "Moderators check uploads before they appear",
+    "Search the full text of every paper",
+    "Add papers through GitHub pull requests",
   ],
   Icon: (props) => (
     <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" aria-hidden {...props}>

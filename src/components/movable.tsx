@@ -90,7 +90,7 @@ export function Movable({ label, children }: { label: string; children: ReactNod
           <button
             type="button"
             onClick={() => stored.save("")}
-            className="absolute top-full left-1/2 min-h-9 -translate-x-1/2 rounded-md bg-white px-3 text-sm text-ink text-shadow-none whitespace-nowrap opacity-0 group-focus-within:opacity-100 group-hover:opacity-100"
+            className="absolute top-full left-1/2 min-h-11 -translate-x-1/2 rounded-md bg-white px-3 text-sm text-ink text-shadow-none whitespace-nowrap opacity-0 group-focus-within:opacity-100 group-hover:opacity-100"
           >
             Reset position
           </button>
