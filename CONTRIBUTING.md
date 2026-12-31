@@ -14,7 +14,8 @@ Every change arrives as a pull request. You don't need permission to start, but 
    pnpm build
    ```
 
-5. Open a pull request that says what changed and how you tested it. Add a screenshot if it changes how something looks.
+5. Go through the checklist in [Testing](docs/testing.md).
+6. Open a pull request that says what changed and how you tested it. Add a screenshot if it changes how something looks.
 
 This project uses a recent Next.js release whose APIs may differ from tutorials and from what AI assistants remember. After installing, the matching guides are in `node_modules/next/dist/docs/`.
 

@@ -42,6 +42,8 @@ Students from every department are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) e
 - [Blueprint](docs/blueprint.md): why OpenDIU exists and what version 1 includes
 - [Architecture](docs/architecture.md): how the code is organised and where data is kept
 - [Design](DESIGN.md): colours, text, layout and icons, so every app feels like one product
+- [Testing](docs/testing.md): how to check a change before you submit it
+- [Deployment](docs/deployment.md): how the site is published, and how to undo a bad release
 - [Data](docs/data.md): where routines, courses and past papers will go, and what not to submit
 
 ## License

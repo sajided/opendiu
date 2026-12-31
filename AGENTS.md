@@ -12,6 +12,8 @@ It is a community project. Never present it as an official university service, a
 - `docs/architecture.md`: folders, app registration and browser storage
 - `src/app/(apps)/<id>/README.md`: what that app is for and what is undecided. It takes priority over the blueprint.
 - `docs/blueprint.md`: the plan for each app. It describes things that don't exist yet, so check the code before relying on a path or tool it names.
+- `docs/testing.md`: what to check before calling a change finished
+- `docs/deployment.md`: how the site is published. Anything pushed to `main` goes live.
 - `docs/data.md`: the planned data layout, and what must not be submitted
 
 ## Commands

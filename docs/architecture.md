@@ -43,19 +43,6 @@ Pages are prerendered before the browser's storage is available. `useProfile()` 
 
 ## Hosting
 
-`pnpm build` writes the whole site to `out/` as plain files (`output: "export"` in `next.config.ts`). Any static host can serve that folder.
+`pnpm build` writes the whole site to `out/` as plain files (`output: "export"` in `next.config.ts`), so any static host can serve it. `wrangler.jsonc` tells Cloudflare to publish that folder and to use the 404 page for unknown addresses.
 
-OpenDIU is set up for Cloudflare Workers. `wrangler.jsonc` tells Cloudflare to publish `out/` and to use the 404 page for unknown addresses. No Worker code runs. Once the repository is connected in the Cloudflare dashboard, every push to `main` builds and publishes the site.
-
-| Cloudflare build setting | Value |
-| --- | --- |
-| Project name | `opendiu`, the same as in `wrangler.jsonc` |
-| Build command | `pnpm build` |
-| Deploy command | `npx wrangler deploy` |
-
-To try the built site on your computer, run `pnpm build`, then `pnpm preview`.
-
-### Limits to remember
-
-- Next.js features that need a server don't work, such as server actions, redirects and default image optimisation. `cacheComponents` and `partialPrefetching` can't be used with a static export either.
-- Cloudflare's free plan allows 20,000 files per deployment, and 25 MiB per file. Each page creates several files, so plan for this before giving thousands of question papers a page each.
+[Deployment](deployment.md) covers publishing, undoing a release and the hosting limits.
