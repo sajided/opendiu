@@ -3,7 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, use, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { searchApps } from "@/apps/registry";
-import { isReframing } from "@/lib/reframing";
+import { isReframing, setReframing } from "@/lib/reframing";
 import { useWallpaper } from "@/lib/wallpaper";
 import { Dock } from "./dock";
 import { Header } from "./header";
@@ -17,7 +17,8 @@ export function Shell({ children }: { children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const router = useRouter();
   const photo = useWallpaper().photo;
-  const onPhoto = usePathname() === "/" && photo;
+  const path = usePathname();
+  const onPhoto = path === "/" && photo;
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
 
@@ -34,6 +35,11 @@ export function Shell({ children }: { children: ReactNode }) {
     dialog.current?.close();
     router.push(`/${id}`);
   }
+
+  // The wallpaper editor only exists on Home. Leaving, such as with the Back button, ends it.
+  useEffect(() => {
+    if (path !== "/") setReframing(false);
+  }, [path]);
 
   useEffect(() => {
     function onKey(event: globalThis.KeyboardEvent) {

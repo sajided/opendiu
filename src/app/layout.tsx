@@ -3,7 +3,8 @@ import { Anek_Bangla, Inter_Tight } from "next/font/google";
 import { Shell } from "@/components/shell";
 import "./globals.css";
 
-const anek = Anek_Bangla({ variable: "--font-anek", subsets: ["bengali"] });
+// No page has Bangla text yet, so don't preload it. The browser fetches it when Bangla appears.
+const anek = Anek_Bangla({ variable: "--font-anek", subsets: ["bengali"], preload: false });
 const inter = Inter_Tight({ variable: "--font-inter-tight", subsets: ["latin"] });
 
 export const metadata: Metadata = {

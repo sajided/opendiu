@@ -6,7 +6,7 @@ The live site is https://opendiu.themathaypoka.workers.dev. It runs on Cloudflar
 
 Merge it into `main`. Cloudflare then builds the site and publishes it. Contributors don't need a Cloudflare account.
 
-**Anything that reaches `main` goes live.** Cloudflare doesn't wait for the GitHub check, so make sure a pull request has passed before merging it.
+**Anything that reaches `main` goes live.** Cloudflare doesn't wait for the GitHub check, so `main` is protected on GitHub: every change needs a pull request, and the `check` job must pass before it can be merged. This applies to administrators too. The rule is under **Settings**, then **Branches**.
 
 ## Check that it worked
 
