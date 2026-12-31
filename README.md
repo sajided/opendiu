@@ -2,6 +2,8 @@
 
 Free, open-source student apps for Daffodil International University, in one web app. Students build and maintain it through GitHub pull requests.
 
+**Open it: [opendiu.themathaypoka.workers.dev](https://opendiu.themathaypoka.workers.dev)**
+
 OpenDIU is a community project. It is not an official university service.
 
 ## What works today
