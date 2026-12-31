@@ -20,7 +20,7 @@ There are no accounts. Your profile and wallpaper photo stay in your browser and
 
 ## Run it
 
-You need [Node.js](https://nodejs.org) 22.18 or newer and [pnpm](https://pnpm.io/installation).
+You need [Node.js](https://nodejs.org) 22.19 or newer and [pnpm](https://pnpm.io/installation).
 
 ```sh
 git clone https://github.com/sajided/opendiu.git

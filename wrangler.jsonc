@@ -1,0 +1,9 @@
+{
+  // Publishes the static site that `pnpm build` writes to out/.
+  "name": "opendiu",
+  "compatibility_date": "2026-12-17",
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page"
+  }
+}

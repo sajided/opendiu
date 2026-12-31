@@ -21,13 +21,14 @@ It is a community project. Never present it as an official university service, a
 | `pnpm install` | Install packages. Use pnpm, not npm or yarn. |
 | `pnpm dev` | Run at http://localhost:3000 |
 | `pnpm lint` | Run ESLint |
-| `pnpm build` | Check types and build every page |
+| `pnpm build` | Check types and build the static site into `out/` |
+| `pnpm preview` | Serve `out/` the way Cloudflare does |
 
 There are no automated tests. Before calling a change finished, run `pnpm lint` and `pnpm build`, then try it in a browser at phone and desktop widths. If you couldn't do one of these, say so.
 
 ## Limits that don't bend
 
-- **No backend.** Don't add a database, login, API key, analytics or server-only feature. Every page must stay prerendered: `pnpm build` marks each route with `○`.
+- **No backend.** Don't add a database, login, API key, analytics or server-only feature. The site is a static export, so Next.js features that need a server will not work.
 - **Personal data stays on the device.** Names, student IDs, photos and documents are never sent anywhere, including to a third-party service.
 - **Don't invent campus data.** Routines, courses, teachers and exam questions must come from a real source that the contributor supplied. Mark anything unreadable as unreadable instead of guessing.
 - **Ask before adding a package.** Everything ships to students' phones. Try browser features first.

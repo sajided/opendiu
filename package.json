@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
+    "preview": "pnpm dlx wrangler@4 dev",
     "lint": "eslint"
   },
   "dependencies": {
