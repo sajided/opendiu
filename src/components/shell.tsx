@@ -5,7 +5,8 @@ import { createContext, use, useEffect, useRef, useState, type KeyboardEvent, ty
 import { searchApps } from "@/apps/registry";
 import { isReframing, setReframing } from "@/lib/reframing";
 import { useWallpaper } from "@/lib/wallpaper";
-import { Dock, Notice } from "./dock";
+import { AboutBar, AboutWindow } from "./about";
+import { Dock } from "./dock";
 import { Header } from "./header";
 import { AppIcon } from "./icons";
 
@@ -21,6 +22,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const onPhoto = path === "/" && photo;
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
+  const [about, setAbout] = useState(false);
 
   const results = searchApps(query).map(({ id, name, summary, status, tile, Icon }) => ({ id, name, summary, soon: status === "soon", icon: { ...tile, Icon } }));
 
@@ -72,10 +74,11 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className="flex min-h-dvh flex-col">
           <Header />
           {children}
-          {path !== "/" && <footer className="pb-14"><Notice /></footer>}
+          {path !== "/" && <footer className="pb-14"><AboutBar onAbout={() => setAbout(true)} /></footer>}
         </div>
-        <Dock onFind={open} />
+        <Dock onFind={open} onAbout={() => setAbout(true)} />
       </div>
+      {about && <AboutWindow onClose={() => setAbout(false)} />}
       <dialog
         ref={dialog}
         aria-label="Find an app"
