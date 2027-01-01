@@ -2,7 +2,15 @@
 
 Shows a student's classes, rooms and teachers for the week.
 
-**Status: planned.** The page only shows a list of what's coming. There is no routine data in the repository yet.
+**Status: soon.** The UI shell, static loader and helpers are built, but there is no routine data in the repository yet. The manifest stays `"soon"` until real routine data is added at `data/routines/<dept>/<semester>.json`.
+
+## Implemented
+
+- UI shell with My classes (Today and Week), Teachers and Free rooms tabs, loading and empty states
+- Static loader in `data.ts`, currently empty, with included department and semester lists
+- Lab group filter for matched classes, saved in this browser as `opendiu:routine:lab-group`
+- Responsive week view: one day at a time with day buttons on phones, full week on desktop
+- `.ics` calendar export for filtered classes using `ics.ts`, with `Asia/Dhaka` times and explicit semester dates when the loaded routine does not provide them
 
 ## First version
 
@@ -20,7 +28,7 @@ Shows a student's classes, rooms and teachers for the week.
 
 ## Still to decide
 
-- What the Google Calendar version is: a file to import, a calendar link that students subscribe to, or a calendar-style view inside OpenDIU
+- Whether to add a calendar subscription link or an in-app calendar view later
 - The exact JSON fields for a routine
 - How holidays, make-up classes and exam weeks are handled
 
@@ -28,3 +36,8 @@ Shows a student's classes, rooms and teachers for the week.
 
 - `manifest.tsx`: name, icon, search words and plan
 - `page.tsx`: the page at `/routine`
+- `routine-panel.tsx`: interactive tabs, filters and calendar download
+- `data.ts`: static routine loader, empty until real files exist
+- `types.ts`: proposed routine JSON shape
+- `schedule.ts`: pure filtering and timetable helpers
+- `ics.ts`: calendar file generator for `Asia/Dhaka`
