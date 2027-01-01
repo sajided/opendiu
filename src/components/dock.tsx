@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 import { apps } from "@/apps/registry";
+import { AboutBar } from "./about";
 import { AppIcon, findIcon, homeIcon } from "./icons";
 
 /**
@@ -11,7 +12,7 @@ import { AppIcon, findIcon, homeIcon } from "./icons";
  * or until someone presses the Apps button, which also works by touch and keyboard.
  * Icons grow on hover and keyboard focus. The sizing is all CSS: see .dock in globals.css.
  */
-export function Dock({ onFind }: { onFind: () => void }) {
+export function Dock({ onFind, onAbout }: { onFind: () => void; onAbout: () => void }) {
   const path = usePathname();
   const home = path === "/";
   const [open, setOpen] = useState(false);
@@ -100,16 +101,7 @@ export function Dock({ onFind }: { onFind: () => void }) {
           </li>
         </ul>
       </nav>
-      {home && <Notice />}
-    </div>
-  );
-}
-
-/** Home shows this under the dock. Other pages show it at the end of the page. */
-export function Notice() {
-  return (
-    <div className="flex min-h-11 items-center px-5 text-sm sm:px-7">
-      <p className="max-sm:mx-auto">Community-run. Not an official DIU service</p>
+      {home && <AboutBar onAbout={onAbout} />}
     </div>
   );
 }

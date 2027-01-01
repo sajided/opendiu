@@ -51,9 +51,12 @@ const layer = "pointer-events-none fixed inset-0 -z-10 overflow-hidden";
  * Campus drawing. x and y are offsets as fractions of the window.
  * The default is written twice: as classes, so CSS can pick by screen size, and as numbers for the editor.
  */
-const campusDefault = "translate-x-0 translate-y-[-4dvh] scale-[1.05] lg:translate-x-[-25.52vw] lg:translate-y-[63.39dvh] lg:scale-[2.16]";
-const campusDefaultFrame = (): Frame =>
-  window.matchMedia("(min-width: 64rem)").matches ? { x: -0.2552, y: 0.6339, zoom: 2.16 } : { x: 0, y: -0.04, zoom: 1.05 };
+const campusDefault = "translate-x-[-3vw] translate-y-[-7dvh] scale-[1.05] sm:translate-x-0 sm:translate-y-[-4dvh] lg:translate-x-[-25.52vw] lg:translate-y-[63.39dvh] lg:scale-[2.16]";
+function campusDefaultFrame(): Frame {
+  if (window.matchMedia("(min-width: 64rem)").matches) return { x: -0.2552, y: 0.6339, zoom: 2.16 };
+  if (window.matchMedia("(min-width: 40rem)").matches) return { x: 0, y: -0.04, zoom: 1.05 };
+  return { x: -0.03, y: -0.07, zoom: 1.05 };
+}
 const campusLimit = ({ x, y, zoom }: Frame): Frame => ({ x: clamp(x, -1, 1), y: clamp(y, -0.7, 0.7), zoom: clamp(zoom, 0.5, 3) });
 
 function CampusWallpaper({ children }: { children: ReactNode }) {

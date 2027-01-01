@@ -62,6 +62,7 @@ Use `font-medium` for emphasis, not bold. Write headings in sentence case: "Cove
 | Text input | `field` class, with a visible label above it and any hint below |
 | Dock-style icon | `<AppIcon>` |
 | App that isn't built yet | `<ComingSoon>` |
+| GitHub link and About us button | `<AboutBar>`. The shell already adds it to every page. It opens `<AboutWindow>`, which says that OpenDIU isn't official, so keep that line. |
 
 Corners are `rounded-md` on buttons and fields, `rounded-xl` on pictures and rows, and `rounded-2xl` on dialogs. Only things that float above the page have a shadow.
 
@@ -79,7 +80,7 @@ If two apps need the same new part, put it in `src/components/`.
 
 - Only move something in response to the student. No entrance effects or looping animation.
 - The dock's hover growth is the one playful effect. Don't add another.
-- The dock stays visible on Home. On other pages it hides, and returns when the mouse reaches the bottom edge or someone presses "Apps". Anything that appears on hover needs a button like this for touch and keyboard.
+- The dock stays visible on Home. On phones it leaves out the Home icon there, so the other icons can be bigger. On other pages it hides, and returns when the mouse reaches the bottom edge or someone presses "Apps". Anything that appears on hover needs a button like this for touch and keyboard.
 - Turn transitions off under `prefers-reduced-motion`, as the dock does.
 
 ## Every state

@@ -70,20 +70,12 @@
     background: linear-gradient(transparent, var(--color-ground) 3.5rem);
     pointer-events: none;
   }
-  /* On home the wallpaper shows through, except where the drawing would sit behind small text. */
-  [data-tone] .dock-area[data-home] {
+  /* On home the wallpaper shows through. The glow keeps small text clear if the drawing is moved behind it. */
+  .dock-area[data-home] {
     background: none;
   }
-  @media (min-width: 64rem) {
-    .dock-area[data-home] {
-      background: none;
-    }
-    :not([data-tone]) > .dock-area[data-home] p {
-      margin-left: -0.6rem;
-      border-radius: 0.375rem;
-      background: var(--color-ground);
-      padding: 0.3rem 0.6rem;
-    }
+  :not([data-tone]) > .dock-area[data-home] {
+    text-shadow: 0 0 4px rgb(255 255 255 / 0.5);
   }
   .dock-area :is(a, button, li, p) {
     pointer-events: auto;
@@ -204,6 +196,14 @@
     }
     .dock a[aria-current="page"]::after { display: none; }
     .dock a[aria-current="page"] + .tip { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  }
+
+  /* On a phone's home screen, leave out the Home icon so the others can be bigger. */
+  @media (max-width: 39.99rem) {
+    .dock-area[data-home] .dock { --size: 18vw; }
+    .dock-area[data-home] .dock li { padding-inline: 0.4rem; }
+    .dock-area[data-home] .dock li:first-child { display: none; }
+    .dock-area[data-home] .dock .tip { margin-inline: -0.4rem; padding-top: 0.1rem; }
   }
 
   @media (hover: hover) and (min-width: 40.01rem) {
