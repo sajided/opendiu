@@ -79,6 +79,7 @@ If two apps need the same new part, put it in `src/components/`.
 
 - Only move something in response to the student. No entrance effects or looping animation.
 - The dock's hover growth is the one playful effect. Don't add another.
+- The dock stays visible on Home. On other pages it hides, and returns when the mouse reaches the bottom edge or someone presses "Apps". Anything that appears on hover needs a button like this for touch and keyboard.
 - Turn transitions off under `prefers-reduced-motion`, as the dock does.
 
 ## Every state
@@ -114,4 +115,4 @@ PDFs that an app creates, such as cover pages, follow DIU's required format inst
 - [ ] It works using only the keyboard
 - [ ] It uses the theme colours and shared classes, with no new colour or font
 - [ ] Loading, empty and error states are handled
-- [ ] The last item on the page isn't hidden by the dock
+- [ ] The last item on the page isn't hidden by the Apps button

@@ -11,7 +11,7 @@
 @layer base {
   :root {
     color-scheme: only light;
-    scroll-padding-bottom: 13rem;
+    scroll-padding-bottom: 8rem;
   }
   body {
     background: var(--color-ground);
@@ -87,6 +87,50 @@
   }
   .dock-area :is(a, button, li, p) {
     pointer-events: auto;
+  }
+  /* Away from Home, the dock waits below the screen until it is asked for. */
+  .dock-area:not([data-home]) {
+    padding-bottom: max(3rem, calc(env(safe-area-inset-bottom) + 2.75rem));
+  }
+  .dock-area nav {
+    transition: translate 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s;
+  }
+  .dock-area[data-hidden] {
+    background: none;
+  }
+  .dock-area[data-hidden] nav {
+    translate: 0 100%;
+    opacity: 0;
+  }
+  .dock-area:not([data-home], [data-hidden]) nav {
+    pointer-events: auto;
+  }
+  /* The strip along the bottom of the screen that the mouse has to reach. */
+  .dock-edge {
+    position: absolute;
+    inset: auto 0 0;
+    height: 0.75rem;
+    pointer-events: auto;
+  }
+  @media (hover: none) {
+    .dock-edge { display: none; }
+  }
+  .dock-handle {
+    position: absolute;
+    bottom: env(safe-area-inset-bottom);
+    left: 50%;
+    display: grid;
+    min-width: 5rem;
+    min-height: 2.75rem;
+    place-items: center;
+    translate: -50% 0;
+  }
+  .dock-handle span {
+    border-radius: 999px;
+    background: #fff;
+    padding: 0.2rem 1rem;
+    font-size: 0.875rem;
+    box-shadow: 0 1px 6px rgb(0 0 0 / 0.25);
   }
   .dock {
     --size: clamp(3rem, 15vw, 4.25rem);
@@ -175,6 +219,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .dock li, .tip { transition: none; }
+    .dock li, .tip, .dock-area nav { transition: none; }
   }
 }

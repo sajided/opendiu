@@ -2,7 +2,7 @@
 
 OpenDIU is a set of free student apps for Daffodil International University, in one Next.js web app. Students maintain it through pull requests, so write code that a student new to the project can follow.
 
-It is a community project. Never present it as an official university service, and don't use the university's logo.
+It is a community project. Never present it as an official university service, and don't use the university's logo in the interface. The only exception is the covers that the Cover page app generates.
 
 ## Read first
 
@@ -60,7 +60,7 @@ Keep code that only one app uses inside that app's folder. `CONTRIBUTING.md` has
 ## Interface
 
 - Use the theme colours `ground`, `ink`, `muted` and `line`, and the shared `btn` and `field` classes. The page stays quiet and grey. Strong colour belongs to the dock icons.
-- Wrap every app in `<AppFrame>`. It leaves room for the fixed dock at the bottom.
+- Wrap every app in `<AppFrame>`. It leaves room for the Apps button at the bottom, which opens the dock.
 - Draw icons on a 48 by 48 grid with original artwork. Keep at least 3:1 contrast on the tile.
 - Everything must work with a keyboard and a screen reader: real buttons and links, labelled fields, and `role="status"` for messages that appear after an action. Make touch targets at least 44 px high (`min-h-11`).
 - The site has one light theme. Don't add dark mode styles to a single app.
