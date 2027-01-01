@@ -21,7 +21,7 @@ This project uses a recent Next.js release whose APIs may differ from tutorials 
 
 ## Build a planned app
 
-Routine, Cover page and Question bank already have a folder, icon and dock tile. To build one:
+Routine and Question bank already have a folder, icon and dock tile. To build one:
 
 1. Replace `<ComingSoon>` in `src/app/(apps)/<id>/page.tsx` with your interface.
 2. Change `status` in its `manifest.tsx` from `"soon"` to `"ready"`.

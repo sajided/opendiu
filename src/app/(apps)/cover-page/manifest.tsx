@@ -3,16 +3,17 @@ import type { AppManifest } from "@/apps/types";
 export const manifest: AppManifest = {
   id: "cover-page",
   name: "Cover page",
-  summary: "Make an assignment, lab report or project cover as a PDF",
-  keywords: ["coverpage", "generator", "assignment", "lab report", "project", "pdf"],
-  status: "soon",
+  summary: "Make an assignment or lab report cover, and add your scanned pages behind it",
+  keywords: ["coverpage", "generator", "assignment", "lab report", "index", "scan", "scanner", "camera", "merge", "pdf"],
+  status: "ready",
   tile: { background: "#ffffff", foreground: "#ff5a36" },
   uses: ["name", "studentId", "department", "batch", "section"],
   plan: [
-    "Choose assignment, lab report or project",
+    "Choose assignment, lab report, final lab report or lab report index",
     "Your details are filled in from your profile",
     "Preview the page as you type",
-    "Download a print-ready A4 PDF",
+    "Scan handwritten pages or add a PDF behind the cover",
+    "Download everything as one A4 PDF",
   ],
   Icon: (props) => (
     <svg viewBox="0 0 48 48" fill="currentColor" aria-hidden {...props}>

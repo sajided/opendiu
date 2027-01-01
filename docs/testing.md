@@ -35,12 +35,13 @@ For every change:
 
 - [ ] The page you changed works, and so do Home and Settings
 - [ ] Nothing scrolls sideways at 360 px wide. In Chrome, open the developer tools and turn on the device toolbar.
-- [ ] The dock doesn't cover the last item on the page
+- [ ] The Apps button doesn't cover the last item on the page
 - [ ] You can do everything with only the keyboard
 - [ ] The browser console shows no errors
 
 If you changed the shell, dock, search or saved data, also check:
 
+- [ ] Away from Home, the dock appears with the mouse, by touch and with the keyboard, and hides again
 - [ ] Ctrl K or ⌘ K opens search, and Enter opens the selected app
 - [ ] A saved profile is still there after a reload, and shows on Home
 - [ ] The site works with nothing saved. Use a private window.

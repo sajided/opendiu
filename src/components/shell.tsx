@@ -5,7 +5,7 @@ import { createContext, use, useEffect, useRef, useState, type KeyboardEvent, ty
 import { searchApps } from "@/apps/registry";
 import { isReframing, setReframing } from "@/lib/reframing";
 import { useWallpaper } from "@/lib/wallpaper";
-import { Dock } from "./dock";
+import { Dock, Notice } from "./dock";
 import { Header } from "./header";
 import { AppIcon } from "./icons";
 
@@ -72,6 +72,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className="flex min-h-dvh flex-col">
           <Header />
           {children}
+          {path !== "/" && <footer className="pb-14"><Notice /></footer>}
         </div>
         <Dock onFind={open} />
       </div>
