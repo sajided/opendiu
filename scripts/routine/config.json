@@ -1,0 +1,40 @@
+{
+  "notice_board_url": "https://daffodilvarsity.edu.bd/noticeboard",
+  "api_base_url": "https://webbackend.daffodilvarsity.edu.bd/api/v1/public",
+  "department_id": 1,
+  "per_page": 10,
+  "max_pages": 5,
+  "request_timeout_seconds": 20,
+  "user_agent": "OpenDIU-Routine-Fetcher/1.0 (+https://github.com/sajided/opendiu)",
+  "state_path": "scripts/routine/state/last_seen.json",
+  "departments": [
+    {
+      "id": "cse",
+      "department_id": 1,
+      "name_patterns": [
+        "Computer Science and Engineering",
+        "CSE"
+      ],
+      "categories": [
+        "Academic",
+        "Class Schedule"
+      ],
+      "include_keywords": [
+        "class routine",
+        "class schedule",
+        "routine",
+        "time table"
+      ],
+      "exclude_keywords": [
+        "exam",
+        "seat plan",
+        "advising",
+        "fees",
+        "payment",
+        "overlap",
+        "course offer",
+        "result"
+      ]
+    }
+  ]
+}

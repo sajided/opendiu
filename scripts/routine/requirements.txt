@@ -1,0 +1,2 @@
+pdfplumber>=0.11,<1.0
+jsonschema>=4.21,<5.0
