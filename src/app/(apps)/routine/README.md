@@ -6,11 +6,15 @@ Shows a student's classes, rooms and teachers for the week.
 
 ## Implemented
 
+- Renders `<ComingSoon>` while `routineFiles` is empty
 - UI shell with My classes (Today and Week), Teachers and Free rooms tabs, loading and empty states
+- Semester selector (saved in this browser as `opendiu:routine:semester`) so multiple semesters are never mixed across tabs
 - Static loader in `data.ts`, currently empty, with included department and semester lists
+- Flexible department matching (punctuation/space normalization plus optional `name` and `aliases` metadata)
 - Lab group filter for matched classes, saved in this browser as `opendiu:routine:lab-group`
-- Responsive week view: one day at a time with day buttons on phones, full week on desktop
-- `.ics` calendar export for filtered classes using `ics.ts`, with `Asia/Dhaka` times and explicit semester dates when the loaded routine does not provide them
+- Responsive week view: one day at a time with day buttons on phones, wider 3-column grid on desktop
+- Unknown-room warning on Free rooms when ongoing classes have no listed room
+- `.ics` calendar export for filtered classes using `ics.ts`, with `Asia/Dhaka` times, stable UIDs and explicit semester dates when the loaded routine does not provide them
 
 ## First version
 

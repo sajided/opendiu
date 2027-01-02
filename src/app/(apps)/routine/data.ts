@@ -1,3 +1,4 @@
+import { availableSemesters } from "./schedule";
 import type { RoutineFile } from "./types";
 
 /**
@@ -36,7 +37,5 @@ export const includedDepartments: string[] = unique(
   routineFiles.map((routine) => routine.department),
 );
 
-/** Semester labels included in the loaded routine files. */
-export const includedSemesters: string[] = unique(
-  routineFiles.map((routine) => routine.semester),
-);
+/** Semester labels included in the loaded routine files, latest first. */
+export const includedSemesters: string[] = availableSemesters(routineFiles);

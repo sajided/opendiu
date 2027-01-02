@@ -9,6 +9,7 @@ import { routineFiles } from "./data";
 import { buildRoutineIcs, type RoutineIcsResult } from "./ics";
 import {
   DAY_LABELS,
+  availableSemesters,
   dayFromDate,
   entryTimeLabel,
   filterStudentClasses,
@@ -17,7 +18,10 @@ import {
   formatTimeRange,
   freeRoomsNow,
   minutesFromDate,
+  normalizeSemester,
+  pickDefaultSemester,
   routinesForDepartment,
+  routinesForSemester,
   scheduleForDay,
   splitSchedule,
   weekSchedule,
@@ -27,6 +31,7 @@ import { ROUTINE_DAYS, type RoutineDay, type RoutineEntry, type RoutineFile } fr
 
 const plain = "min-h-11 rounded-md bg-white/60 px-5 font-medium hover:bg-white disabled:opacity-50";
 const labGroupStore = createStored("opendiu:routine:lab-group");
+const semesterStore = createStored("opendiu:routine:semester");
 
 const SHORT_DAY_LABELS: Record<RoutineDay, string> = {
   sun: "Sun",
@@ -278,7 +283,7 @@ function WeekView({ entries, today }: { entries: RoutineEntry[]; today: RoutineD
           )}
         </div>
       </div>
-      <div className="hidden gap-6 md:grid md:grid-cols-2 lg:grid-cols-7">
+      <div className="hidden gap-x-6 gap-y-10 md:grid md:grid-cols-2 lg:grid-cols-3">
         {days.map((day) => (
           <section key={day.day} className="min-w-0">
             <h3 className="font-medium">
@@ -312,12 +317,15 @@ function CalendarExport({
   entries,
   routines,
   department,
+  semester,
 }: {
   entries: RoutineEntry[];
   routines: RoutineFile[];
   department: string;
+  semester: string;
 }) {
   const departmentRoutines = routinesForDepartment(routines, department);
+  const canonicalDepartment = departmentRoutines[0]?.department ?? department;
   const routineStart = commonRoutineDate(departmentRoutines, "semesterStart");
   const routineEnd = commonRoutineDate(departmentRoutines, "semesterEnd");
   const hasRoutineDates = Boolean(routineStart && routineEnd);
@@ -336,7 +344,12 @@ function CalendarExport({
 
     let result: RoutineIcsResult;
     try {
-      result = buildRoutineIcs(entries, { startDate: start, endDate: end });
+      result = buildRoutineIcs(entries, {
+        startDate: start,
+        endDate: end,
+        semester,
+        department: canonicalDepartment,
+      });
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Check the dates and try again.");
       return;
@@ -416,7 +429,17 @@ function CalendarExport({
   );
 }
 
-function MyClassesPanel({ profile, now, routines }: { profile: Profile | null; now: Date | null; routines: RoutineFile[] }) {
+function MyClassesPanel({
+  profile,
+  now,
+  routines,
+  semester,
+}: {
+  profile: Profile | null;
+  now: Date | null;
+  routines: RoutineFile[];
+  semester: string;
+}) {
   const [view, setView] = useState<ClassesView>("today");
   const savedLabGroup = labGroupStore.useValue();
   const [labGroupMessage, setLabGroupMessage] = useState("");
@@ -522,7 +545,7 @@ function MyClassesPanel({ profile, now, routines }: { profile: Profile | null; n
               ))}
             </select>
             <p id="lab-group-hint" className="mt-1 text-sm text-muted">
-              Classes for every group are shown too.
+              Classes without a lab group are always shown.
             </p>
             <p role="status" className="mt-2 min-h-6 text-sm text-muted">
               {labGroupMessage}
@@ -532,7 +555,7 @@ function MyClassesPanel({ profile, now, routines }: { profile: Profile | null; n
         <ViewToggle view={view} onChange={setView} />
         {view === "today" ? <TodayView entries={readable} now={now} /> : <WeekView entries={readable} today={dayFromDate(now)} />}
       </section>
-      <CalendarExport entries={filtered} routines={routines} department={department} />
+      <CalendarExport key={semester} entries={filtered} routines={routines} department={department} semester={semester} />
       <UnreadableList entries={unreadable} />
     </div>
   );
@@ -641,6 +664,17 @@ function FreeRoomsPanel({ routines, now }: { routines: RoutineFile[]; now: Date 
       </section>
       <section>
         <h2 className="text-xl font-medium">Free right now</h2>
+        {result.unknownRoomCount > 0 && (
+          <p role="status" className="mt-3 border-l-2 border-ink pl-3 text-sm">
+            <span className="font-medium">
+              {result.unknownRoomCount}{" "}
+              {result.unknownRoomCount === 1
+                ? "class running right now has an unknown room."
+                : "classes running right now have an unknown room."}
+            </span>{" "}
+            This free-room list may be incomplete.
+          </p>
+        )}
         {result.freeRooms.length === 0 ? (
           <p className="mt-2">No rooms are known to be free right now in the checked departments.</p>
         ) : (
@@ -665,8 +699,20 @@ function FreeRoomsPanel({ routines, now }: { routines: RoutineFile[]; now: Date 
 export function RoutinePanel({ routines = routineFiles }: { routines?: RoutineFile[] }) {
   const profile = useProfile();
   const now = useNow();
+  const savedSemester = semesterStore.useValue();
+  const [fallbackSemester, setFallbackSemester] = useState<string | null>(null);
+  const [semesterMessage, setSemesterMessage] = useState("");
   const [tab, setTab] = useState<TabId>("classes");
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  const semesters = availableSemesters(routines);
+  const preferredSemester = fallbackSemester ?? savedSemester ?? "";
+  const matchedSavedSemester = semesters.find(
+    (semester) => normalizeSemester(semester) === normalizeSemester(preferredSemester),
+  );
+  const activeSemester = matchedSavedSemester ?? pickDefaultSemester(routines, now);
+  const semesterReady = semesters.length <= 1 || (savedSemester !== null && now !== null);
+  const semesterRoutines = activeSemester ? routinesForSemester(routines, activeSemester) : [];
 
   function onTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     let nextIndex: number | null = null;
@@ -684,6 +730,44 @@ export function RoutinePanel({ routines = routineFiles }: { routines?: RoutineFi
 
   return (
     <div>
+      {semesters.length > 1 && (
+        <div className="mb-6 max-w-xs">
+          <label htmlFor="routine-semester" className="font-medium">
+            Semester
+          </label>
+          <select
+            id="routine-semester"
+            value={semesterReady ? activeSemester : ""}
+            disabled={!semesterReady}
+            onChange={(event) => {
+              const next = event.target.value;
+              setSemesterMessage("");
+              if (semesterStore.save(next)) {
+                setFallbackSemester(null);
+              } else {
+                setFallbackSemester(next);
+                setSemesterMessage(
+                  "Your browser didn't save this semester. Check browser storage settings and try again.",
+                );
+              }
+            }}
+            className="field mt-1"
+          >
+            {!semesterReady && <option value="">Loading…</option>}
+            {semesters.map((semester) => (
+              <option key={semester} value={semester}>
+                {semester}
+              </option>
+            ))}
+          </select>
+          <p role="status" className="mt-1 min-h-6 text-sm text-muted">
+            {semesterMessage}
+          </p>
+        </div>
+      )}
+      {semesters.length === 1 && (
+        <p className="mb-4 text-sm text-muted">Semester: {activeSemester}</p>
+      )}
       <div role="tablist" aria-label="Routine sections" className="flex flex-wrap gap-2 border-b border-line pb-4">
         {TABS.map((item, index) => {
           const active = tab === item.id;
@@ -715,9 +799,22 @@ export function RoutinePanel({ routines = routineFiles }: { routines?: RoutineFi
         tabIndex={0}
         className="mt-8"
       >
-        {tab === "classes" && <MyClassesPanel profile={profile} now={now} routines={routines} />}
-        {tab === "teachers" && <TeachersPanel routines={routines} />}
-        {tab === "rooms" && <FreeRoomsPanel routines={routines} now={now} />}
+        {!semesterReady ? (
+          <LoadingRows label="Loading semester routines." />
+        ) : (
+          <>
+            {tab === "classes" && (
+              <MyClassesPanel
+                profile={profile}
+                now={now}
+                routines={semesterRoutines}
+                semester={activeSemester}
+              />
+            )}
+            {tab === "teachers" && <TeachersPanel routines={semesterRoutines} />}
+            {tab === "rooms" && <FreeRoomsPanel routines={semesterRoutines} now={now} />}
+          </>
+        )}
       </div>
     </div>
   );

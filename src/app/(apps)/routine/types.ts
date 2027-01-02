@@ -47,6 +47,10 @@ export type RoutineEntry = {
 export type RoutineFile = {
   /** Department id as used in the file path, such as "cse". */
   department: string;
+  /** Optional full department name, such as "Computer Science and Engineering". */
+  name?: string;
+  /** Optional alternative names or abbreviations for matching profile input. */
+  aliases?: string[];
   /** Semester label from the source, such as "Fall '26". */
   semester: string;
   /** When the source routine was last updated, as an ISO date. Optional. */

@@ -36,6 +36,7 @@ While a manifest's `status` is `"soon"`, search labels the app "Soon". Its page 
 | Position and zoom of the campus drawing | `localStorage` | `opendiu:wallpaper-frame` |
 | Greeting position | `localStorage` | `opendiu:greeting-position` |
 | Routine lab group filter | `localStorage` | `opendiu:routine:lab-group` |
+| Routine semester choice | `localStorage` | `opendiu:routine:semester` |
 | Wallpaper photo, shrunk to at most 2560 px a side | IndexedDB, database `opendiu` | `photo` |
 
 Use `createStored()` in `src/lib/storage.ts` for any new saved text. It keeps components and open tabs in sync, and reports when the browser refuses to save.

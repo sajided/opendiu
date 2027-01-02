@@ -59,10 +59,181 @@ export type FreeRoomsResult = {
   occupiedRooms: string[];
   /** Rooms left out because a related routine entry was unreadable. */
   uncertainRooms: string[];
+  /** Number of currently ongoing classes whose room is unknown (null or blank). */
+  unknownRoomCount: number;
+};
+
+const DEPARTMENT_ALIASES: Record<string, string[]> = {
+  cse: ["computer science and engineering"],
+  swe: ["software engineering"],
+  eee: ["electrical and electronic engineering"],
+  bba: ["business administration", "bachelor of business administration"],
+  ce: ["civil engineering"],
+  eng: ["english"],
+  law: ["law"],
+  pharma: ["pharmacy"],
+};
+
+const TERM_ORDER: Record<string, number> = {
+  spring: 1,
+  summer: 2,
+  fall: 3,
+  autumn: 3,
 };
 
 function normalize(value: string | null | undefined): string {
   return (value ?? "").trim().toLowerCase();
+}
+
+export function normalizeSemester(value: string | null | undefined): string {
+  return normalize(value).replace(/\s+/g, " ");
+}
+
+/** Normalizes free-text department input (case, punctuation, spacing, and "&"). */
+export function normalizeDepartment(value: string | null | undefined): string {
+  return normalize(value)
+    .replace(/&/g, " and ")
+    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/^(?:department|dept) of /, "");
+}
+
+function compactKey(value: string): string {
+  return value.replace(/\s+/g, "");
+}
+
+function departmentMatches(routine: RoutineFile, query: string): boolean {
+  const wanted = normalizeDepartment(query);
+  if (!wanted) return false;
+  const wantedCompact = compactKey(wanted);
+
+  const deptKey = normalizeDepartment(routine.department);
+  const candidates = [
+    routine.department,
+    routine.name,
+    ...(routine.aliases ?? []),
+    ...(DEPARTMENT_ALIASES[deptKey] ?? []),
+    ...(DEPARTMENT_ALIASES[compactKey(deptKey)] ?? []),
+  ];
+
+  for (const candidate of candidates) {
+    const normalized = normalizeDepartment(candidate);
+    if (!normalized) continue;
+    if (normalized === wanted || compactKey(normalized) === wantedCompact) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function parseSemesterRank(label: string): { year: number; term: number } | null {
+  const cleaned = normalizeSemester(label);
+  const match = /\b(spring|summer|fall|autumn)\b[^0-9]*'?(\d{2}|\d{4})\b/.exec(cleaned);
+  if (!match) return null;
+  const term = TERM_ORDER[match[1]] ?? 0;
+  const rawYear = Number(match[2]);
+  const year = match[2].length === 2 ? 2000 + rawYear : rawYear;
+  return { year, term };
+}
+
+function isoDateFromDate(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function isIsoDate(value: string | undefined): value is string {
+  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.trim());
+}
+
+type SemesterGroup = {
+  key: string;
+  label: string;
+  files: RoutineFile[];
+  latestStart: string;
+  latestEnd: string;
+  latestUpdated: string;
+  rank: { year: number; term: number } | null;
+};
+
+function groupBySemester(routines: RoutineFile[]): SemesterGroup[] {
+  const groups = new Map<string, SemesterGroup>();
+  for (const routine of routines) {
+    const label = clean(routine.semester);
+    if (!label) continue;
+    const key = normalizeSemester(label);
+    let group = groups.get(key);
+    if (!group) {
+      group = {
+        key,
+        label,
+        files: [],
+        latestStart: "",
+        latestEnd: "",
+        latestUpdated: "",
+        rank: parseSemesterRank(label),
+      };
+      groups.set(key, group);
+    }
+    group.files.push(routine);
+    const start = isIsoDate(routine.semesterStart) ? routine.semesterStart.trim() : "";
+    const end = isIsoDate(routine.semesterEnd) ? routine.semesterEnd.trim() : "";
+    const updated = clean(routine.sourceUpdatedAt) ?? "";
+    if (start && start > group.latestStart) group.latestStart = start;
+    if (end && end > group.latestEnd) group.latestEnd = end;
+    if (updated && updated > group.latestUpdated) group.latestUpdated = updated;
+  }
+
+  return [...groups.values()].sort((a, b) => {
+    if (a.latestStart && b.latestStart && a.latestStart !== b.latestStart) {
+      return b.latestStart.localeCompare(a.latestStart);
+    }
+    if (a.latestEnd && b.latestEnd && a.latestEnd !== b.latestEnd) {
+      return b.latestEnd.localeCompare(a.latestEnd);
+    }
+    if (a.latestUpdated && b.latestUpdated && a.latestUpdated !== b.latestUpdated) {
+      return b.latestUpdated.localeCompare(a.latestUpdated);
+    }
+    if (a.rank && b.rank) {
+      if (a.rank.year !== b.rank.year) return b.rank.year - a.rank.year;
+      if (a.rank.term !== b.rank.term) return b.rank.term - a.rank.term;
+    }
+    return b.label.localeCompare(a.label);
+  });
+}
+
+/** Unique semester labels from the loaded routine files, sorted latest first. */
+export function availableSemesters(routines: RoutineFile[]): string[] {
+  return groupBySemester(routines).map((group) => group.label);
+}
+
+/** Filters routine files to a single semester label. */
+export function routinesForSemester(routines: RoutineFile[], semester: string): RoutineFile[] {
+  const wanted = normalizeSemester(semester);
+  if (!wanted) return [];
+  return routines.filter((routine) => normalizeSemester(routine.semester) === wanted);
+}
+
+/** Picks the active semester for the given date, or the latest semester available. */
+export function pickDefaultSemester(routines: RoutineFile[], now?: Date | null): string {
+  const groups = groupBySemester(routines);
+  if (groups.length === 0) return "";
+
+  if (now) {
+    const today = isoDateFromDate(now);
+    const active = groups.find((group) =>
+      group.files.some((file) => {
+        const start = isIsoDate(file.semesterStart) ? file.semesterStart.trim() : "";
+        const end = isIsoDate(file.semesterEnd) ? file.semesterEnd.trim() : "";
+        return Boolean(start && end && start <= today && today <= end);
+      }),
+    );
+    if (active) return active.label;
+  }
+
+  return groups[0].label;
 }
 
 function normalizeInitial(value: string | null | undefined): string {
@@ -155,9 +326,8 @@ export function splitSchedule(entries: RoutineEntry[]): SplitSchedule {
 }
 
 export function routinesForDepartment(routines: RoutineFile[], department: string): RoutineFile[] {
-  const wanted = normalize(department);
-  if (!wanted) return [];
-  return routines.filter((routine) => normalize(routine.department) === wanted);
+  if (!normalizeDepartment(department)) return [];
+  return routines.filter((routine) => departmentMatches(routine, department));
 }
 
 function labGroupMatches(entryGroup: string | null | undefined, wanted: string): boolean {
@@ -165,24 +335,17 @@ function labGroupMatches(entryGroup: string | null | undefined, wanted: string):
   return !group || group === wanted;
 }
 
-/** Filters entries for one student, or returns an empty list if details are missing. */
+/** Filters entries strictly matching one student's profile, or returns empty if details are missing. */
 export function filterStudentClasses(routines: RoutineFile[], filter: StudentFilter): RoutineEntry[] {
   const batch = normalize(filter.batch);
   const section = normalize(filter.section);
-  if (!normalize(filter.department) || !batch || !section) return [];
+  if (!normalizeDepartment(filter.department) || !batch || !section) return [];
 
   const group = normalize(filter.labGroup);
   const entries = routinesForDepartment(routines, filter.department).flatMap((routine) => routine.entries);
 
   return entries.filter((entry) => {
-    if (entry.unreadable) {
-      const entryBatch = normalize(entry.batch);
-      const entrySection = normalize(entry.section);
-      if (entryBatch && entryBatch !== batch) return false;
-      if (entrySection && entrySection !== section) return false;
-    } else {
-      if (normalize(entry.batch) !== batch || normalize(entry.section) !== section) return false;
-    }
+    if (normalize(entry.batch) !== batch || normalize(entry.section) !== section) return false;
     return !group || labGroupMatches(entry.labGroup, group);
   });
 }
@@ -203,12 +366,14 @@ export function scheduleForDay(entries: RoutineEntry[], date: Date): DaySchedule
   }
 
   const gaps: TimeRange[] = [];
-  for (let index = 1; index < classes.length; index += 1) {
-    const previous = scheduleSlot(classes[index - 1]);
-    const upcoming = scheduleSlot(classes[index]);
-    if (previous && upcoming && upcoming.start > previous.end) {
-      gaps.push({ start: previous.end, end: upcoming.start });
+  let latestEnd: number | null = null;
+  for (const entry of classes) {
+    const slot = scheduleSlot(entry);
+    if (!slot) continue;
+    if (latestEnd !== null && slot.start > latestEnd) {
+      gaps.push({ start: latestEnd, end: slot.start });
     }
+    latestEnd = latestEnd === null ? slot.end : Math.max(latestEnd, slot.end);
   }
 
   return {
@@ -266,15 +431,23 @@ export function freeRoomsNow(routines: RoutineFile[], now: Date): FreeRoomsResul
   const rooms = new Map<string, string>();
   const occupied = new Set<string>();
   const uncertain = new Set<string>();
+  let unknownRoomCount = 0;
 
   for (const routine of routines) {
     for (const entry of routine.entries) {
       const room = clean(entry.room);
-      if (!room) continue;
+      const slot = scheduleSlot(entry);
+
+      if (!room) {
+        if (slot && slot.day === day && slot.start <= nowMinutes && nowMinutes < slot.end) {
+          unknownRoomCount += 1;
+        }
+        continue;
+      }
+
       const roomKey = normalize(room);
       if (!rooms.has(roomKey)) rooms.set(roomKey, room);
 
-      const slot = scheduleSlot(entry);
       if (!slot) {
         uncertain.add(roomKey);
         continue;
@@ -300,5 +473,6 @@ export function freeRoomsNow(routines: RoutineFile[], now: Date): FreeRoomsResul
     freeRooms: freeRooms.sort(byName),
     occupiedRooms: occupiedRooms.sort(byName),
     uncertainRooms: uncertainRooms.sort(byName),
+    unknownRoomCount,
   };
 }

@@ -14,6 +14,10 @@ export type RoutineIcsOptions = {
   startDate: string;
   /** Last date to include, as YYYY-MM-DD. Required; never guessed. */
   endDate: string;
+  /** Semester label used in event UIDs so exports remain stable. */
+  semester?: string;
+  /** Canonical department id used in event UIDs so exports remain stable. */
+  department?: string;
   /** Calendar name shown by calendar apps. Defaults to "Class routine". */
   calendarName?: string;
   /** Timestamp for DTSTAMP. Defaults to the current time when called. */
@@ -107,25 +111,37 @@ function foldLine(line: string): string {
   return chunks.join(`${CRLF} `);
 }
 
-function buildUid(entry: RoutineEntry, firstDate: CivilDate, index: number): string {
-  const raw = [
-    "routine",
-    `${firstDate.year}${pad2(firstDate.month)}${pad2(firstDate.day)}`,
-    entry.day ?? "day",
-    entry.startTime ?? "time",
-    entry.courseCode ?? "class",
-    entry.room ?? "",
-    entry.batch ?? "",
-    entry.section ?? "",
-    entry.labGroup ?? "",
-    String(index),
-  ].join("-");
-  const safe = raw
+function normalizeUidPart(value: string | null | undefined): string {
+  return (value ?? "")
+    .trim()
     .toLowerCase()
     .replace(/[^a-z0-9._-]+/g, "-")
     .replace(/-+/g, "-")
     .replace(/^-|-$/g, "");
-  return `${safe}@opendiu.local`;
+}
+
+function buildBaseUid(
+  entry: RoutineEntry,
+  options: { semester?: string; department?: string },
+): string {
+  return [
+    "routine",
+    normalizeUidPart(options.semester) || "semester",
+    normalizeUidPart(options.department) || "dept",
+    normalizeUidPart(entry.courseCode) || "class",
+    normalizeUidPart(entry.day) || "day",
+    normalizeUidPart(entry.startTime) || "start",
+    normalizeUidPart(entry.endTime) || "end",
+    normalizeUidPart(entry.room) || "noroom",
+    normalizeUidPart(entry.teacherInitial) || "noteacher",
+    normalizeUidPart(entry.batch) || "nobatch",
+    normalizeUidPart(entry.section) || "nosection",
+    normalizeUidPart(entry.labGroup) || "all",
+  ].join("-");
+}
+
+function buildUid(baseUid: string, occurrence: number): string {
+  return occurrence === 1 ? `${baseUid}@opendiu.local` : `${baseUid}-${occurrence}@opendiu.local`;
 }
 
 /**
@@ -175,19 +191,20 @@ export function buildRoutineIcs(
   let exportedCount = 0;
   let skippedCount = 0;
   const startWeekday = new Date(startUtc).getUTCDay();
+  const seenBaseUids = new Map<string, number>();
 
-  entries.forEach((entry, index) => {
+  for (const entry of entries) {
     const slot = scheduleSlot(entry);
     if (!slot) {
       skippedCount += 1;
-      return;
+      continue;
     }
 
     const firstOffsetDays = (slot.dayIndex - startWeekday + 7) % 7;
     const firstUtc = startUtc + firstOffsetDays * DAY_MS;
     if (firstUtc > endUtc) {
       skippedCount += 1;
-      return;
+      continue;
     }
 
     const firstDate = utcMsToDate(firstUtc);
@@ -209,8 +226,15 @@ export function buildRoutineIcs(
       labGroup ? `Lab group: ${labGroup}` : "",
     ].filter(Boolean);
 
+    const baseUid = buildBaseUid(entry, {
+      semester: options.semester,
+      department: options.department,
+    });
+    const occurrence = (seenBaseUids.get(baseUid) ?? 0) + 1;
+    seenBaseUids.set(baseUid, occurrence);
+
     lines.push("BEGIN:VEVENT");
-    lines.push(`UID:${buildUid(entry, firstDate, index)}`);
+    lines.push(`UID:${buildUid(baseUid, occurrence)}`);
     lines.push(`DTSTAMP:${dtstamp}`);
     lines.push(`DTSTART;TZID=Asia/Dhaka:${formatLocalDateTime(firstDate, slot.start)}`);
     lines.push(`DTEND;TZID=Asia/Dhaka:${formatLocalDateTime(firstDate, slot.end)}`);
@@ -220,7 +244,7 @@ export function buildRoutineIcs(
     if (details.length > 0) lines.push(`DESCRIPTION:${escapeText(details.join("\n"))}`);
     lines.push("END:VEVENT");
     exportedCount += 1;
-  });
+  }
 
   lines.push("END:VCALENDAR");
 
