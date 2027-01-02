@@ -35,6 +35,8 @@ While a manifest's `status` is `"soon"`, search labels the app "Soon". Its page 
 | Position and zoom of the photo | `localStorage` | `opendiu:photo-frame` |
 | Position and zoom of the campus drawing | `localStorage` | `opendiu:wallpaper-frame` |
 | Greeting position | `localStorage` | `opendiu:greeting-position` |
+| Routine lab group filter | `localStorage` | `opendiu:routine:lab-group` |
+| Routine semester choice | `localStorage` | `opendiu:routine:semester` |
 | Wallpaper photo, shrunk to at most 2560 px a side | IndexedDB, database `opendiu` | `photo` |
 | Cover page: cover type, course, teacher and dates | `localStorage` | `opendiu:cover-page` |
 | Cover page: scanned photos, finished pages and added PDFs | IndexedDB, database `opendiu-cover-page` | One per item, and `order` |
